@@ -1,0 +1,31 @@
+{
+  "name": "Rekap Utility Hardware",
+  "short_name": "Rekap HW",
+  "description": "Aplikasi rekap utility hardware, inventaris perangkat, status maintenance, dan laporan cepat.",
+  "start_url": "./rekap-hardware.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1a56db",
+  "lang": "id",
+  "categories": [
+    "utilities",
+    "productivity",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%231a56db'/%3E%3Crect x='42' y='46' width='108' height='100' rx='14' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Crect x='66' y='70' width='60' height='52' rx='6' fill='%23ffffff'/%3E%3Cpath d='M72 28v18M96 28v18M120 28v18M72 146v18M96 146v18M120 146v18M28 72h18M28 96h18M28 120h18M146 72h18M146 96h18M146 120h18' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231a56db'/%3E%3Crect x='112' y='122' width='288' height='268' rx='36' fill='none' stroke='%23ffffff' stroke-width='26'/%3E%3Crect x='176' y='186' width='160' height='140' rx='16' fill='%23ffffff'/%3E%3Cpath d='M192 74v48M256 74v48M320 74v48M192 390v48M256 390v48M320 390v48M74 192h48M74 256h48M74 320h48M390 192h48M390 256h48M390 320h48' stroke='%23ffffff' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta id="metaThemeColor" name="theme-color" content="#1a56db" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%231a56db'/%3E%3Crect x='42' y='46' width='108' height='100' rx='14' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Crect x='66' y='70' width='60' height='52' rx='6' fill='%23ffffff'/%3E%3Cpath d='M72 28v18M96 28v18M120 28v18M72 146v18M96 146v18M120 146v18M28 72h18M28 96h18M28 120h18M146 72h18M146 96h18M146 120h18' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>Rekap Utility Hardware</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Roboto Mono untuk Serial Number -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Material Symbols Rounded (Ikon standar Android Material Design 3) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Roboto Mono"', 'monospace'],
+          },
+          colors: {
+            mdPrimary: {
+              light: '#0f766e',
+              container: '#ccfbf1',
+              onContainer: '#042f2e',
+            },
+            mdSurface: {
+              light: '#f4f7f6',
+              card: '#ffffff',
+              dark: '#0f172a',
+              darkCard: '#1e293b'
+            }
+          },
+          boxShadow: {
+            'm3-1': '0 1px 2px 0 rgba(0,0,0,0.05), 0 1px 3px 1px rgba(0,0,0,0.08)',
+            'm3-2': '0 2px 6px 2px rgba(0,0,0,0.08), 0 1px 2px 0 rgba(0,0,0,0.12)',
+            'm3-3': '0 4px 12px 3px rgba(0,0,0,0.12), 0 1px 3px 0 rgba(0,0,0,0.16)',
+            'm3-nav': '0 -2px 10px rgba(0,0,0,0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pengaturan dasar ala aplikasi native Android */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+
+    .material-symbols-rounded.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Sembunyikan scrollbar horizontal pada filter chip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animasi Transisi Halaman & Bottom Sheet Modal */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-enter {
+      animation: fadeSlideUp 0.22s cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    @keyframes sheetSlideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .sheet-enter {
+      animation: sheetSlideUp 0.28s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+    }
+
+    /* Efek ripple sederhana saat disentuh */
+    .m3-ripple {
+      position: relative;
+      overflow: hidden;
+    }
+    .m3-ripple:active {
+      transform: scale(0.98);
+      transition: transform 0.1s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex justify-center">
+
+  <!-- Container Utama Simulasi Layar Ponsel Android (Full width di mobile, terpusat rapi di tablet/desktop) -->
+  <div id="appShell" class="w-full max-w-md bg-[#f4f7f6] dark:bg-slate-900 min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden">
+
+    <!-- Top App Bar (Material Design 3 Center/Small Top Bar) -->
+    <header class="sticky top-0 z-30 bg-[#f4f7f6]/90 dark:bg-slate-900/90 backdrop-blur-md px-4 pt-3 pb-2.5 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-teal-700 text-white flex items-center justify-center shadow-m3-1">
+          <span class="material-symbols-rounded filled text-[22px]">memory</span>
+        </div>
+        <div>
+          <h1 class="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">Utility Hardware</h1>
+          <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Rekap & Inventaris Perangkat</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Tombol Install PWA (Muncul otomatis jika event beforeinstallprompt aktif) -->
+        <button id="btnInstallApp" aria-label="Install Aplikasi" class="hidden m3-ripple items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all">
+          <span class="material-symbols-rounded text-[16px]">install_mobile</span>
+          <span>Install</span>
+        </button>
+
+        <!-- Badge PWA Status -->
+        <span id="pwaStatusBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-600 animate-pulse"></span>
+          Offline Ready
+        </span>
+
+        <!-- Tombol Toggle Dark/Light Mode -->
+        <button id="btnThemeToggle" aria-label="Ganti Tema" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+          <span id="themeIcon" class="material-symbols-rounded text-[22px]">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Konten Utama (Scrollable Area) -->
+    <main id="mainContent" class="flex-1 px-4 pt-3 pb-28 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: DASHBOARD RINGKASAN STATISTIK                     -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="space-y-4 page-enter">
+
+        <!-- Banner Ringkasan Kesehatan Aset -->
+        <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-teal-800 to-emerald-900 text-white p-5 shadow-m3-2 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+          <div class="absolute -left-8 -bottom-10 w-36 h-36 rounded-full bg-teal-400/10 pointer-events-none"></div>
+
+          <div class="flex items-start justify-between relative z-10">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-teal-50 text-[11px] font-semibold tracking-wide mb-2">
+                STATUS KESIAPAN INFRASTRUKTUR
+              </span>
+              <div class="flex items-baseline gap-2">
+                <span id="dashHealthPercent" class="text-4xl font-extrabold tracking-tight">0%</span>
+                <span class="text-xs text-teal-100 font-medium">Perangkat Normal</span>
+              </div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <span class="material-symbols-rounded filled text-[26px] text-teal-100">verified_user</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar Kesiapan -->
+          <div class="mt-4 relative z-10">
+            <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden flex">
+              <div id="barHealthGood" class="bg-emerald-300 h-full transition-all duration-500" style="width: 0%"></div>
+              <div id="barHealthWarn" class="bg-amber-300 h-full transition-all duration-500" style="width: 0%"></div>
+              <div id="barHealthBad" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-teal-100/90 mt-2 font-medium">
+              <span id="dashLastUpdated">Terakhir diperbarui: Hari ini</span>
+              <span id="dashTotalLabel">0 Unit Terdaftar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid 4 Kartu Statistik Utama (2x2 Android Cards) -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Total Perangkat -->
+          <div onclick="navigateToFilter('ALL', 'ALL')" class="cursor-pointer m3-ripple bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                <span class="material-symbols-rounded filled">devices</span>
+              </div>
+              <span class="material-symbols-rounded text-slate-400 text-[18px]">arrow_outward</span>
+            </div>
+            <div>
+              <p id="statTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Total Perangkat</p>
+            </div>
+          </div>
+
+          <!-- Aktif / Normal (Baik) -->
+          <div onclick="navigateToFilter('ALL', 'Baik')" class="cursor-pointer m3-ripple bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <span class="material-symbols-rounded filled">check_circle</span>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Normal</span>
+            </div>
+            <div>
+              <p id="statBaik" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Aktif / Baik</p>
+            </div>
+          </div>
+
+          <!-- Perlu Maintenance (Perlu Cek) -->
+          <div onclick="navigateToFilter('ALL', 'Perlu Cek')" class="cursor-pointer m3-ripple bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <span class="material-symbols-rounded filled">build_circle</span>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">Cek</span>
+            </div>
+            <div>
+              <p id="statPerluCek" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Perlu Maintenance</p>
+            </div>
+          </div>
+
+          <!-- Rusak / Nonaktif -->
+          <div onclick="navigateToFilter('ALL', 'Rusak')" class="cursor-pointer m3-ripple bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <span class="material-symbols-rounded filled">error</span>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">Kritis</span>
+            </div>
+            <div>
+              <p id="statRusak" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">Rusak / Nonaktif</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafik Batang Distribusi per Kategori -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-teal-700 dark:text-teal-400 text-[20px]">bar_chart</span>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Distribusi per Kategori</h2>
+            </div>
+            <span class="text-[11px] font-medium text-slate-400">Ketuk untuk filter</span>
+          </div>
+          <div id="categoryChartContainer" class="space-y-3">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+
+        <!-- Daftar Perangkat Perlu Perhatian Segera -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-amber-600 dark:text-amber-400 text-[20px]">notification_important</span>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Perlu Tindak Lanjut</h2>
+            </div>
+            <button onclick="switchTab('inventaris')" class="text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline">Lihat Semua</button>
+          </div>
+          <div id="attentionListContainer" class="space-y-2.5">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: DAFTAR INVENTARIS & FILTER REAL-TIME              -->
+      <!-- ========================================================= -->
+      <section id="view-inventaris" class="hidden space-y-3.5 page-enter">
+
+        <!-- Material 3 Search Bar -->
+        <div class="relative">
+          <div class="flex items-center bg-white dark:bg-slate-800 rounded-full px-4 py-2.5 shadow-m3-1 border border-slate-200/80 dark:border-slate-700 focus-within:ring-2 focus-within:ring-teal-600 transition-all">
+            <span class="material-symbols-rounded text-slate-400 text-[21px] mr-2.5">search</span>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari nama, SN, lokasi, merk, PIC..."
+              class="w-full bg-transparent text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none"
+            />
+            <button id="btnClearSearch" class="hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-1">
+              <span class="material-symbols-rounded text-[20px]">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Chips: Kondisi -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Kondisi:</span>
+          <button data-kondisi="ALL" class="kondisi-chip active-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-teal-700 text-white shadow-sm">
+            Semua
+          </button>
+          <button data-kondisi="Baik" class="kondisi-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            Baik
+          </button>
+          <button data-kondisi="Perlu Cek" class="kondisi-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            Perlu Cek
+          </button>
+          <button data-kondisi="Rusak" class="kondisi-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            Rusak
+          </button>
+        </div>
+
+        <!-- Filter Dropdown Kategori & Info Jumlah -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="relative flex-1">
+            <select id="filterKategoriSelect" class="w-full appearance-none bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2 pr-9 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600 shadow-sm">
+              <option value="ALL">Semua Kategori Hardware</option>
+              <option value="Server">Server</option>
+              <option value="Networking/Router/Switch">Networking / Router / Switch</option>
+              <option value="PC/Laptop">PC / Laptop</option>
+              <option value="Printer/Scanner">Printer / Scanner</option>
+              <option value="UPS/Power">UPS / Power</option>
+              <option value="CCTV/Security">CCTV / Security</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <span class="material-symbols-rounded text-slate-400 text-[18px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+          </div>
+
+          <div class="px-3 py-2 rounded-2xl bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-xs font-bold shrink-0">
+            <span id="filteredCount">0</span> Item
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Perangkat Hardware -->
+        <div id="hardwareListContainer" class="space-y-3">
+          <!-- Kartu item di-render via JS -->
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: REKAP, EXPORT & MANAJEMEN DATA                    -->
+      <!-- ========================================================= -->
+      <section id="view-rekap" class="hidden space-y-4 page-enter">
+
+        <!-- Aksi Cepat Export & Bagikan -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-rounded text-teal-700 dark:text-teal-400">ios_share</span>
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white">Ekspor & Laporan Cepat</h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Unduh rekap inventaris ke format spreadsheet atau salin laporan ringkas untuk dikirim via WhatsApp.
+          </p>
+
+          <div class="grid grid-cols-1 gap-2.5 pt-1">
+            <button id="btnExportCSV" class="m3-ripple w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-m3-1 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-rounded filled text-[22px]">table_view</span>
+                <div class="text-left">
+                  <div class="leading-tight">Export ke CSV (Excel Ready)</div>
+                  <div class="text-[11px] font-normal text-teal-100">Format tabel lengkap semua kolom</div>
+                </div>
+              </div>
+              <span class="material-symbols-rounded">download</span>
+            </button>
+
+            <button id="btnCopyWA" class="m3-ripple w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 font-semibold text-sm transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-rounded filled text-[22px] text-emerald-600 dark:text-emerald-400">content_copy</span>
+                <div class="text-left">
+                  <div class="leading-tight">Salin Ringkasan WhatsApp</div>
+                  <div class="text-[11px] font-normal text-emerald-600 dark:text-emerald-400">Teks rapi siap tempel ke grup laporan</div>
+                </div>
+              </div>
+              <span class="material-symbols-rounded">chevron_right</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabel Rekap per Lokasi / Ruangan -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-teal-700 dark:text-teal-400 text-[20px]">location_on</span>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Rekap per Lokasi / Ruangan</h2>
+            </div>
+            <span id="totalLokasiBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0 Lokasi</span>
+          </div>
+          <div id="rekapLokasiContainer" class="divide-y divide-slate-100 dark:divide-slate-700/70">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Tabel Rekap per Kategori -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-teal-700 dark:text-teal-400 text-[20px]">category</span>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Rekap per Kategori Hardware</h2>
+            </div>
+          </div>
+          <div id="rekapKategoriContainer" class="divide-y divide-slate-100 dark:divide-slate-700/70">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Backup, Restore JSON & Reset Data -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-rounded text-slate-600 dark:text-slate-300 text-[20px]">settings_backup_restore</span>
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white">Cadangkan & Kelola Data Lokal</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnBackupJSON" class="m3-ripple flex items-center justify-center gap-2 px-3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
+              <span class="material-symbols-rounded text-[19px]">cloud_download</span>
+              Backup JSON
+            </button>
+
+            <label for="inputRestoreJSON" class="m3-ripple cursor-pointer flex items-center justify-center gap-2 px-3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
+              <span class="material-symbols-rounded text-[19px]">cloud_upload</span>
+              Restore JSON
+              <input id="inputRestoreJSON" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-700/70 grid grid-cols-2 gap-2.5">
+            <button id="btnResetSample" class="m3-ripple flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/50 text-xs font-semibold transition-colors">
+              <span class="material-symbols-rounded text-[18px]">restart_alt</span>
+              Muat Data Contoh
+            </button>
+
+            <button id="btnClearAllData" class="m3-ripple flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-semibold transition-colors">
+              <span class="material-symbols-rounded text-[18px]">delete_forever</span>
+              Hapus Semua
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- FLOATING ACTION BUTTON (FAB) TAMBAH DATA                  -->
+    <!-- ========================================================= -->
+    <button
+      id="fabAddHardware"
+      aria-label="Tambah Perangkat Hardware"
+      class="fixed bottom-24 right-5 sm:right-[calc(50%-204px)] z-30 m3-ripple flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-3.5 rounded-2xl shadow-m3-3 font-bold text-sm transition-all"
+    >
+      <span class="material-symbols-rounded filled text-[24px]">add</span>
+      <span>Tambah Unit</span>
+    </button>
+
+    <!-- ========================================================= -->
+    <!-- ANDROID MATERIAL 3 BOTTOM NAVIGATION BAR                  -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 shadow-m3-nav px-2 py-2 grid grid-cols-3">
+      <button data-tab="dashboard" class="nav-tab flex flex-col items-center justify-center py-1 gap-1 text-teal-700 dark:text-teal-300">
+        <div class="nav-pill px-5 py-1 rounded-full bg-teal-100 dark:bg-teal-900/80 transition-all">
+          <span class="material-symbols-rounded filled text-[22px] block">dashboard</span>
+        </div>
+        <span class="text-[11px] font-bold">Dashboard</span>
+      </button>
+
+      <button data-tab="inventaris" class="nav-tab flex flex-col items-center justify-center py-1 gap-1 text-slate-500 dark:text-slate-400">
+        <div class="nav-pill px-5 py-1 rounded-full bg-transparent transition-all">
+          <span class="material-symbols-rounded text-[22px] block">inventory_2</span>
+        </div>
+        <span class="text-[11px] font-semibold">Inventaris</span>
+      </button>
+
+      <button data-tab="rekap" class="nav-tab flex flex-col items-center justify-center py-1 gap-1 text-slate-500 dark:text-slate-400">
+        <div class="nav-pill px-5 py-1 rounded-full bg-transparent transition-all">
+          <span class="material-symbols-rounded text-[22px] block">summarize</span>
+        </div>
+        <span class="text-[11px] font-semibold">Rekap & Export</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODAL BOTTOM SHEET: TAMBAH / EDIT UTILITY HARDWARE        -->
+    <!-- ========================================================= -->
+    <div id="hardwareModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl sheet-enter border-t sm:border border-slate-200 dark:border-slate-800">
+        <!-- Drag Handle & Header Modal -->
+        <div class="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div class="w-10 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                <span id="modalIcon" class="material-symbols-rounded filled text-[20px]">add_circle</span>
+              </div>
+              <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Perangkat Hardware</h3>
+            </div>
+            <button id="btnCloseModal" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="material-symbols-rounded">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Input Scrollable -->
+        <form id="hardwareForm" class="p-5 overflow-y-auto space-y-4 text-sm">
+          <input type="hidden" id="fieldId" />
+
+          <!-- Nama Perangkat -->
+          <div>
+            <label for="fieldNama" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Nama Perangkat <span class="text-rose-500">*</span></label>
+            <input
+              id="fieldNama"
+              type="text"
+              required
+              placeholder="Contoh: Core Switch Lantai 2"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <!-- Kategori & Kondisi (2 Kolom) -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fieldKategori" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
+              <select id="fieldKategori" required class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <option value="Server">Server</option>
+                <option value="Networking/Router/Switch">Networking/Router/Switch</option>
+                <option value="PC/Laptop">PC/Laptop</option>
+                <option value="Printer/Scanner">Printer/Scanner</option>
+                <option value="UPS/Power">UPS/Power</option>
+                <option value="CCTV/Security">CCTV/Security</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fieldKondisi" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Kondisi <span class="text-rose-500">*</span></label>
+              <select id="fieldKondisi" required class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <option value="Baik">Baik (Normal)</option>
+                <option value="Perlu Cek">Perlu Cek (Maintenance)</option>
+                <option value="Rusak">Rusak (Nonaktif)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Merk & Model -->
+          <div>
+            <label for="fieldMerk" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Merk & Model <span class="text-rose-500">*</span></label>
+            <input
+              id="fieldMerk"
+              type="text"
+              required
+              placeholder="Contoh: Mikrotik CRS326-24G-2S+"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <!-- Serial Number / Asset Tag -->
+          <div>
+            <label for="fieldSN" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Serial Number (SN) / Asset Tag <span class="text-rose-500">*</span></label>
+            <input
+              id="fieldSN"
+              type="text"
+              required
+              placeholder="Contoh: AST-NET-0042 / SN99812A"
+              class="w-full font-mono text-xs px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <!-- Lokasi & PIC (2 Kolom) -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fieldLokasi" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Lokasi / Ruangan <span class="text-rose-500">*</span></label>
+              <input
+                id="fieldLokasi"
+                type="text"
+                required
+                placeholder="R. Server Lt. 1"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
+
+            <div>
+              <label for="fieldPIC" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">PIC / Penanggung Jawab</label>
+              <input
+                id="fieldPIC"
+                type="text"
+                placeholder="Budi Santoso"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
+          </div>
+
+          <!-- Tanggal Pengecekan -->
+          <div>
+            <label for="fieldTanggal" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tanggal Pengecekan <span class="text-rose-500">*</span></label>
+            <input
+              id="fieldTanggal"
+              type="date"
+              required
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <!-- Catatan -->
+          <div>
+            <label for="fieldCatatan" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Catatan Teknis / Keterangan</label>
+            <textarea
+              id="fieldCatatan"
+              rows="2"
+              placeholder="Contoh: Baterai UPS diganti bulan lalu, suhu normal 24°C..."
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600 resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Tombol Aksi Modal -->
+          <div class="pt-2 flex items-center gap-2.5">
+            <button type="button" id="btnCancelForm" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+              Batal
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-m3-1 transition-colors flex items-center justify-center gap-1.5">
+              <span class="material-symbols-rounded text-[19px]">save</span>
+              <span>Simpan Data</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- DIALOG KONFIRMASI MATERIAL 3 (PENGGANTI window.confirm)   -->
+    <!-- ========================================================= -->
+    <div id="confirmDialog" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-5">
+      <div class="w-full max-w-xs bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700 page-enter">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
+          <span id="confirmIcon" class="material-symbols-rounded filled text-[24px]">warning</span>
+        </div>
+        <h3 id="confirmTitle" class="text-base font-bold text-slate-900 dark:text-white">Konfirmasi Tindakan</h3>
+        <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+          Apakah Anda yakin ingin melanjutkan tindakan ini?
+        </p>
+        <div class="mt-5 flex items-center justify-end gap-2">
+          <button id="btnConfirmCancel" class="px-4 py-2 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+            Batal
+          </button>
+          <button id="btnConfirmOk" class="px-4 py-2 rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ANDROID SNACKBAR / TOAST NOTIFICATION                     -->
+    <!-- ========================================================= -->
+    <div id="toastSnackbar" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 w-[90%] max-w-sm">
+      <div class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-m3-3 flex items-center gap-2.5 text-xs font-semibold">
+        <span id="toastIcon" class="material-symbols-rounded filled text-teal-400 dark:text-teal-700 text-[20px]">check_circle</span>
+        <span id="toastMessage" class="flex-1">Data berhasil disimpan</span>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BANNER UPDATE SERVICE WORKER BARU                         -->
+    <!-- ========================================================= -->
+    <div id="swUpdateBanner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-sm">
+      <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-m3-3 border border-slate-700 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="material-symbols-rounded filled text-blue-400 text-[20px] shrink-0">system_update</span>
+          <span class="text-xs font-semibold truncate">Pembaruan aplikasi tersedia</span>
+        </div>
+        <button id="btnReloadSW" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 transition-colors">
+          Perbarui
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIKA JAVASCRIPT & REGISTRASI SERVICE WORKER             -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. PENANGANAN INSTALL PROMPT PWA (beforeinstallprompt)
+     * Menggunakan file eksternal ./manifest.json yang tertaut di <head>
+     */
+    let deferredInstallPrompt = null;
+    const btnInstallApp = document.getElementById("btnInstallApp");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (btnInstallApp) {
+        btnInstallApp.classList.remove("hidden");
+        btnInstallApp.classList.add("inline-flex");
+      }
+    });
+
+    if (btnInstallApp) {
+      btnInstallApp.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          showToast("Aplikasi sedang diinstal ke perangkat...");
+        }
+        deferredInstallPrompt = null;
+        btnInstallApp.classList.add("hidden");
+        btnInstallApp.classList.remove("inline-flex");
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (btnInstallApp) {
+        btnInstallApp.classList.add("hidden");
+        btnInstallApp.classList.remove("inline-flex");
+      }
+      showToast("Aplikasi berhasil terinstal di perangkat!");
+    });
+
+    /**
+     * 2. KONSTANTA, KATEGORI & DATA CONTOH AWAL (SAMPLE DATA)
+     */
+    const STORAGE_KEY = "rekap_utility_hardware_v1";
+    const THEME_KEY = "rekap_utility_hardware_theme";
+
+    const KATEGORI_LIST = [
+      { nama: "Server", icon: "dns", color: "bg-indigo-500" },
+      { nama: "Networking/Router/Switch", icon: "router", color: "bg-teal-600" },
+      { nama: "PC/Laptop", icon: "computer", color: "bg-sky-500" },
+      { nama: "Printer/Scanner", icon: "print", color: "bg-violet-500" },
+      { nama: "UPS/Power", icon: "battery_charging_full", color: "bg-amber-500" },
+      { nama: "CCTV/Security", icon: "videocam", color: "bg-emerald-600" },
+      { nama: "Lainnya", icon: "devices_other", color: "bg-slate-500" }
+    ];
+
+    const SAMPLE_DATA = [
+      {
+        id: "hw-101",
+        nama: "Server Utama Database & ERP",
+        kategori: "Server",
+        merk: "Dell PowerEdge R740",
+        sn: "SRV-DELL-88210",
+        lokasi: "Ruang Server Utama",
+        pic: "Rizky Pratama",
+        kondisi: "Baik",
+        tanggal: "2026-12-12",
+        catatan: "RAID 10 sehat, suhu rack stabil 21°C, beban CPU rata-rata 32%."
+      },
+      {
+        id: "hw-102",
+        nama: "Core Router & Load Balancer",
+        kategori: "Networking/Router/Switch",
+        merk: "Mikrotik CCR2116-12G-4S+",
+        sn: "NET-MKT-44109",
+        lokasi: "Ruang Server Utama",
+        pic: "Rizky Pratama",
+        kondisi: "Baik",
+        tanggal: "2026-12-14",
+        catatan: "Dual ISP failover aktif, firmware RouterOS terbaru."
+      },
+      {
+        id: "hw-103",
+        nama: "UPS Rackmount Server 3000VA",
+        kategori: "UPS/Power",
+        merk: "APC Smart-UPS SRT3000XLI",
+        sn: "PWR-APC-77312",
+        lokasi: "Ruang Server Utama",
+        pic: "Dimas Saputra",
+        kondisi: "Perlu Cek",
+        tanggal: "2026-12-10",
+        catatan: "Kapasitas baterai turun ke 74%, dijadwalkan kalibrasi & cek sel baterai."
+      },
+      {
+        id: "hw-104",
+        nama: "Switch Distribusi Lantai 2",
+        kategori: "Networking/Router/Switch",
+        merk: "Cisco Catalyst 2960-X 48 Port",
+        sn: "NET-CSC-11904",
+        lokasi: "Panel Jaringan Lt. 2",
+        pic: "Andi Wijaya",
+        kondisi: "Baik",
+        tanggal: "2026-12-11",
+        catatan: "42 port aktif terpakai, uplink SFP 10G normal."
+      },
+      {
+        id: "hw-105",
+        nama: "NVR & Kamera Gerbang Utama",
+        kategori: "CCTV/Security",
+        merk: "Hikvision DS-7732NI-I4",
+        sn: "SEC-HIK-55021",
+        lokasi: "Pos Keamanan Depan",
+        pic: "Hendra Gunawan",
+        kondisi: "Baik",
+        tanggal: "2026-12-15",
+        catatan: "Rekaman 30 hari lancar, HDD 8TB sisa ruang 18%."
+      },
+      {
+        id: "hw-106",
+        nama: "Printer Laserjet Keuangan",
+        kategori: "Printer/Scanner",
+        merk: "HP LaserJet Pro M404dn",
+        sn: "PRN-HP-30918",
+        lokasi: "Ruang Administrasi & Keuangan",
+        pic: "Siti Rahmawati",
+        kondisi: "Rusak",
+        tanggal: "2026-12-13",
+        catatan: "Fuser unit error 50.2, kertas sering macet. Menunggu penggantian sparepart."
+      },
+      {
+        id: "hw-107",
+        nama: "Workstation Desain & CAD",
+        kategori: "PC/Laptop",
+        merk: "Lenovo ThinkStation P360",
+        sn: "PC-LNV-66412",
+        lokasi: "Ruang Operasional Teknis",
+        pic: "Fajar Nugroho",
+        kondisi: "Baik",
+        tanggal: "2026-12-09",
+        catatan: "RAM 32GB, NVMe 1TB, sudah dibersihkan debu fan internal."
+      },
+      {
+        id: "hw-108",
+        nama: "Access Point Aula & Rapat",
+        kategori: "Networking/Router/Switch",
+        merk: "Ubiquiti UniFi U6-Pro",
+        sn: "NET-UBQ-90214",
+        lokasi: "Ruang Rapat Utama",
+        pic: "Andi Wijaya",
+        kondisi: "Perlu Cek",
+        tanggal: "2026-12-08",
+        catatan: "Kabel PoE di plafon agak longgar, kadang restart saat beban > 45 user."
+      }
+    ];
+
+    /**
+     * 3. STATE APLIKASI
+     */
+    let hardwareData = [];
+    let currentTab = "dashboard";
+    let filterKondisi = "ALL";
+    let filterKategori = "ALL";
+    let searchQuery = "";
+    let pendingConfirmAction = null;
+
+    /**
+     * 4. MANAJEMEN STORAGE (AUTO-SAVE LOCALSTORAGE)
+     */
+    function loadDataFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) {
+          hardwareData = [...SAMPLE_DATA];
+          saveDataToStorage();
+        } else {
+          const parsed = JSON.parse(raw);
+          hardwareData = Array.isArray(parsed) ? parsed : [];
+        }
+      } catch (e) {
+        console.error("Gagal membaca localStorage:", e);
+        hardwareData = [...SAMPLE_DATA];
+      }
+    }
+
+    function saveDataToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hardwareData));
+      } catch (e) {
+        showToast("Gagal menyimpan ke memori perangkat!", "error");
+      }
+    }
+
+    /**
+     * 5. TEMA DARK / LIGHT MODE
+     */
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = savedTheme ? savedTheme === "dark" : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const icon = document.getElementById("themeIcon");
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (isDark) {
+        html.classList.add("dark");
+        icon.textContent = "light_mode";
+        if (metaTheme) metaTheme.setAttribute("content", "#0f172a");
+        localStorage.setItem(THEME_KEY, "dark");
+      } else {
+        html.classList.remove("dark");
+        icon.textContent = "dark_mode";
+        if (metaTheme) metaTheme.setAttribute("content", "#1a56db");
+        localStorage.setItem(THEME_KEY, "light");
+      }
+    }
+
+    document.getElementById("btnThemeToggle").addEventListener("click", () => {
+      const isCurrentlyDark = document.documentElement.classList.contains("dark");
+      applyTheme(!isCurrentlyDark);
+    });
+
+    /**
+     * 6. NAVIGASI TAB ANDROID BOTTOM BAR
+     */
+    function switchTab(tabName) {
+      currentTab = tabName;
+
+      // Sembunyikan semua section
+      ["dashboard", "inventaris", "rekap"].forEach((name) => {
+        const sec = document.getElementById(`view-${name}`);
+        if (name === tabName) {
+          sec.classList.remove("hidden");
+          // Trigger ulang animasi masuk
+          sec.classList.remove("page-enter");
+          void sec.offsetWidth;
+          sec.classList.add("page-enter");
+        } else {
+          sec.classList.add("hidden");
+        }
+      });
+
+      // Update gaya ikon Bottom Navigation
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const isTarget = btn.dataset.tab === tabName;
+        const pill = btn.querySelector(".nav-pill");
+        const icon = btn.querySelector(".material-symbols-rounded");
+        const label = btn.querySelector("span:last-child");
+
+        if (isTarget) {
+          btn.classList.remove("text-slate-500", "dark:text-slate-400");
+          btn.classList.add("text-teal-700", "dark:text-teal-300");
+          pill.classList.remove("bg-transparent");
+          pill.classList.add("bg-teal-100", "dark:bg-teal-900/80");
+          icon.classList.add("filled");
+          label.classList.replace("font-semibold", "font-bold");
+        } else {
+          btn.classList.add("text-slate-500", "dark:text-slate-400");
+          btn.classList.remove("text-teal-700", "dark:text-teal-300");
+          pill.classList.add("bg-transparent");
+          pill.classList.remove("bg-teal-100", "dark:bg-teal-900/80");
+          icon.classList.remove("filled");
+          label.classList.replace("font-bold", "font-semibold");
+        }
+      });
+
+      // Update subtitle header sesuai halaman
+      const subtitles = {
+        dashboard: "Ringkasan & Status Kesehatan Aset",
+        inventaris: "Daftar & Pencarian Perangkat Keras",
+        rekap: "Laporan Lokasi, Kategori & Ekspor"
+      };
+      document.getElementById("headerSubtitle").textContent = subtitles[tabName] || "";
+
+      // Render ulang tampilan aktif
+      renderAll();
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Pintasan dari kartu dashboard ke tab inventaris dengan filter aktif
+    function navigateToFilter(kategori, kondisi) {
+      filterKategori = kategori;
+      filterKondisi = kondisi;
+      document.getElementById("filterKategoriSelect").value = kategori;
+      updateKondisiChipsUI();
+      switchTab("inventaris");
+    }
+
+    /**
+     * 7. HELPER FORMAT & UI BADGE
+     */
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return "-";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const idx = parseInt(parts[1], 10) - 1;
+      return `${parseInt(parts[2], 10)} ${bulan[idx] || parts[1]} ${parts[0]}`;
+    }
+
+    function getCategoryMeta(kategoriName) {
+      return KATEGORI_LIST.find((k) => k.nama === kategoriName) || {
+        nama: kategoriName,
+        icon: "devices_other",
+        color: "bg-slate-500"
+      };
+    }
+
+    function getKondisiBadgeHTML(kondisi) {
+      if (kondisi === "Baik") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Baik
+        </span>`;
+      }
+      if (kondisi === "Perlu Cek") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Perlu Cek
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Rusak
+      </span>`;
+    }
+
+    /**
+     * 8. RENDER DASHBOARD
+     */
+    function renderDashboard() {
+      const total = hardwareData.length;
+      const baik = hardwareData.filter((d) => d.kondisi === "Baik").length;
+      const perluCek = hardwareData.filter((d) => d.kondisi === "Perlu Cek").length;
+      const rusak = hardwareData.filter((d) => d.kondisi === "Rusak").length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statBaik").textContent = baik;
+      document.getElementById("statPerluCek").textContent = perluCek;
+      document.getElementById("statRusak").textContent = rusak;
+      document.getElementById("dashTotalLabel").textContent = `${total} Unit Terdaftar`;
+
+      const pctBaik = total > 0 ? Math.round((baik / total) * 100) : 0;
+      const pctWarn = total > 0 ? Math.round((perluCek / total) * 100) : 0;
+      const pctRusak = total > 0 ? Math.max(0, 100 - pctBaik - pctWarn) : 0;
+
+      document.getElementById("dashHealthPercent").textContent = `${pctBaik}%`;
+      document.getElementById("barHealthGood").style.width = `${total > 0 ? (baik / total) * 100 : 0}%`;
+      document.getElementById("barHealthWarn").style.width = `${total > 0 ? (perluCek / total) * 100 : 0}%`;
+      document.getElementById("barHealthBad").style.width = `${total > 0 ? (rusak / total) * 100 : 0}%`;
+
+      // Render Distribusi per Kategori
+      const catContainer = document.getElementById("categoryChartContainer");
+      if (total === 0) {
+        catContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada data perangkat.</p>`;
+      } else {
+        catContainer.innerHTML = KATEGORI_LIST.map((kat) => {
+          const count = hardwareData.filter((d) => d.kategori === kat.nama).length;
+          const pct = Math.round((count / total) * 100);
+          return `
+            <div onclick="navigateToFilter('${kat.nama}', 'ALL')" class="cursor-pointer group">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <div class="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
+                  <span class="material-symbols-rounded text-[16px] text-slate-400 group-hover:text-teal-600">${kat.icon}</span>
+                  <span>${kat.nama}</span>
+                </div>
+                <span class="font-bold text-slate-600 dark:text-slate-300">${count} <span class="text-[10px] font-normal text-slate-400">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-700/70 rounded-full overflow-hidden">
+                <div class="${kat.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render Daftar Perlu Tindak Lanjut (Rusak & Perlu Cek)
+      const attentionList = hardwareData.filter((d) => d.kondisi !== "Baik");
+      const attContainer = document.getElementById("attentionListContainer");
+
+      if (attentionList.length === 0) {
+        attContainer.innerHTML = `
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 text-xs">
+            <span class="material-symbols-rounded filled text-emerald-600">task_alt</span>
+            <span>Semua perangkat dalam kondisi baik & beroperasi normal!</span>
+          </div>
+        `;
+      } else {
+        attContainer.innerHTML = attentionList.slice(0, 4).map((item) => `
+          <div onclick="openEditModal('${item.id}')" class="cursor-pointer m3-ripple p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 hover:bg-slate-100 dark:hover:bg-slate-700/70 border border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${escapeHTML(item.nama)}</p>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                ${escapeHTML(item.lokasi)} • <span class="font-mono">${escapeHTML(item.sn)}</span>
+              </p>
+            </div>
+            <div class="shrink-0">
+              ${getKondisiBadgeHTML(item.kondisi)}
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    /**
+     * 9. RENDER DAFTAR INVENTARIS & FILTER
+     */
+    function updateKondisiChipsUI() {
+      document.querySelectorAll(".kondisi-chip").forEach((chip) => {
+        const isSelected = chip.dataset.kondisi === filterKondisi;
+        if (isSelected) {
+          chip.className = "kondisi-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-teal-700 text-white shadow-sm";
+        } else {
+          chip.className = "kondisi-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700";
+        }
+      });
+    }
+
+    function getFilteredHardware() {
+      const q = searchQuery.toLowerCase().trim();
+      return hardwareData.filter((item) => {
+        const matchKondisi = filterKondisi === "ALL" || item.kondisi === filterKondisi;
+        const matchKategori = filterKategori === "ALL" || item.kategori === filterKategori;
+        const matchQuery =
+          !q ||
+          item.nama.toLowerCase().includes(q) ||
+          item.merk.toLowerCase().includes(q) ||
+          item.sn.toLowerCase().includes(q) ||
+          item.lokasi.toLowerCase().includes(q) ||
+          (item.pic && item.pic.toLowerCase().includes(q)) ||
+          (item.catatan && item.catatan.toLowerCase().includes(q));
+
+        return matchKondisi && matchKategori && matchQuery;
+      });
+    }
+
+    function renderInventaris() {
+      const filtered = getFilteredHardware();
+      document.getElementById("filteredCount").textContent = filtered.length;
+      const container = document.getElementById("hardwareListContainer");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 text-center shadow-m3-1 border border-slate-100 dark:border-slate-700/60">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <span class="material-symbols-rounded text-[30px]">search_off</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-white">Perangkat Tidak Ditemukan</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[240px] mx-auto">
+              Coba ubah kata kunci pencarian, reset filter kategori, atau tambah perangkat baru.
+            </p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-xs font-bold">
+              Reset Filter
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => {
+        const meta = getCategoryMeta(item.kategori);
+        return `
+          <article class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-m3-1 border border-slate-100 dark:border-slate-700/60 transition-all">
+            <!-- Header Kartu -->
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${meta.color} text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                  <span class="material-symbols-rounded text-[21px]">${meta.icon}</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">${escapeHTML(item.kategori)}</span>
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug break-words">${escapeHTML(item.nama)}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(item.merk)}</p>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${getKondisiBadgeHTML(item.kondisi)}
+              </div>
+            </div>
+
+            <!-- Metadata Grid -->
+            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70 grid grid-cols-2 gap-y-2 gap-x-3 text-xs">
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 min-w-0">
+                <span class="material-symbols-rounded text-[16px] text-slate-400 shrink-0">qr_code_2</span>
+                <span class="font-mono text-[11px] font-medium truncate" title="${escapeHTML(item.sn)}">${escapeHTML(item.sn)}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 min-w-0">
+                <span class="material-symbols-rounded text-[16px] text-slate-400 shrink-0">location_on</span>
+                <span class="truncate" title="${escapeHTML(item.lokasi)}">${escapeHTML(item.lokasi)}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 min-w-0">
+                <span class="material-symbols-rounded text-[16px] text-slate-400 shrink-0">person</span>
+                <span class="truncate">${escapeHTML(item.pic || "Belum ditentukan")}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <span class="material-symbols-rounded text-[16px] text-slate-400 shrink-0">event_available</span>
+                <span>${formatTanggalIndo(item.tanggal)}</span>
+              </div>
+            </div>
+
+            ${item.catatan ? `
+              <div class="mt-2.5 px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-900/60 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="font-semibold text-slate-700 dark:text-slate-200">Catatan:</span> ${escapeHTML(item.catatan)}
+              </div>
+            ` : ""}
+
+            <!-- Tombol Aksi Edit & Hapus -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-end gap-2">
+              <button onclick="openEditModal('${item.id}')" class="m3-ripple inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900 text-teal-700 dark:text-teal-300 text-xs font-bold transition-colors">
+                <span class="material-symbols-rounded text-[16px]">edit</span>
+                Edit
+              </button>
+              <button onclick="confirmDeleteHardware('${item.id}')" class="m3-ripple inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors">
+                <span class="material-symbols-rounded text-[16px]">delete</span>
+                Hapus
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      filterKondisi = "ALL";
+      filterKategori = "ALL";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("btnClearSearch").classList.add("hidden");
+      document.getElementById("filterKategoriSelect").value = "ALL";
+      updateKondisiChipsUI();
+      renderInventaris();
+    }
+
+    /**
+     * 10. RENDER HALAMAN REKAP & LAPORAN
+     */
+    function renderRekap() {
+      // 1. Rekap per Lokasi
+      const lokasiMap = {};
+      hardwareData.forEach((item) => {
+        const lok = (item.lokasi || "Tanpa Lokasi").trim();
+        if (!lokasiMap[lok]) {
+          lokasiMap[lok] = { total: 0, baik: 0, cek: 0, rusak: 0 };
+        }
+        lokasiMap[lok].total++;
+        if (item.kondisi === "Baik") lokasiMap[lok].baik++;
+        else if (item.kondisi === "Perlu Cek") lokasiMap[lok].cek++;
+        else lokasiMap[lok].rusak++;
+      });
+
+      const lokasiEntries = Object.entries(lokasiMap).sort((a, b) => b[1].total - a[1].total);
+      document.getElementById("totalLokasiBadge").textContent = `${lokasiEntries.length} Lokasi`;
+
+      const lokContainer = document.getElementById("rekapLokasiContainer");
+      if (lokasiEntries.length === 0) {
+        lokContainer.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada data lokasi.</p>`;
+      } else {
+        lokContainer.innerHTML = lokasiEntries.map(([lok, stat]) => `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${escapeHTML(lok)}</p>
+              <div class="flex items-center gap-2 mt-1 text-[11px]">
+                <span class="text-emerald-600 dark:text-emerald-400 font-semibold">${stat.baik} Baik</span>
+                <span class="text-slate-300 dark:text-slate-600">•</span>
+                <span class="text-amber-600 dark:text-amber-400 font-semibold">${stat.cek} Cek</span>
+                <span class="text-slate-300 dark:text-slate-600">•</span>
+                <span class="text-rose-600 dark:text-rose-400 font-semibold">${stat.rusak} Rusak</span>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-teal-50 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-xs font-extrabold shrink-0">
+              ${stat.total} Unit
+            </span>
+          </div>
+        `).join("");
+      }
+
+      // 2. Rekap per Kategori
+      const katContainer = document.getElementById("rekapKategoriContainer");
+      katContainer.innerHTML = KATEGORI_LIST.map((kat) => {
+        const items = hardwareData.filter((d) => d.kategori === kat.nama);
+        const baik = items.filter((d) => d.kondisi === "Baik").length;
+        const cek = items.filter((d) => d.kondisi === "Perlu Cek").length;
+        const rusak = items.filter((d) => d.kondisi === "Rusak").length;
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${kat.color} text-white flex items-center justify-center shrink-0">
+                <span class="material-symbols-rounded text-[17px]">${kat.icon}</span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${kat.nama}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                  Baik: ${baik} | Cek: ${cek} | Rusak: ${rusak}
+                </p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 shrink-0">${items.length}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderInventaris();
+      renderRekap();
+    }
+
+    /**
+     * 11. EVENT PENCARIAN & FILTER REAL-TIME
+     */
+    const searchInput = document.getElementById("searchInput");
+    const btnClearSearch = document.getElementById("btnClearSearch");
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      btnClearSearch.classList.toggle("hidden", !searchQuery);
+      renderInventaris();
+    });
+
+    btnClearSearch.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      btnClearSearch.classList.add("hidden");
+      renderInventaris();
+    });
+
+    document.querySelectorAll(".kondisi-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        filterKondisi = chip.dataset.kondisi;
+        updateKondisiChipsUI();
+        renderInventaris();
+      });
+    });
+
+    document.getElementById("filterKategoriSelect").addEventListener("change", (e) => {
+      filterKategori = e.target.value;
+      renderInventaris();
+    });
+
+    /**
+     * 12. MODAL TAMBAH & EDIT UTILITY HARDWARE
+     */
+    const hardwareModal = document.getElementById("hardwareModal");
+    const hardwareForm = document.getElementById("hardwareForm");
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split("T")[0];
+    }
+
+    function openAddModal() {
+      hardwareForm.reset();
+      document.getElementById("fieldId").value = "";
+      document.getElementById("fieldTanggal").value = getTodayISO();
+      document.getElementById("modalTitle").textContent = "Tambah Perangkat Hardware";
+      document.getElementById("modalIcon").textContent = "add_circle";
+      hardwareModal.classList.remove("hidden");
+    }
+
+    function openEditModal(id) {
+      const item = hardwareData.find((d) => d.id === id);
+      if (!item) return;
+
+      document.getElementById("fieldId").value = item.id;
+      document.getElementById("fieldNama").value = item.nama;
+      document.getElementById("fieldKategori").value = item.kategori;
+      document.getElementById("fieldKondisi").value = item.kondisi;
+      document.getElementById("fieldMerk").value = item.merk;
+      document.getElementById("fieldSN").value = item.sn;
+      document.getElementById("fieldLokasi").value = item.lokasi;
+      document.getElementById("fieldPIC").value = item.pic || "";
+      document.getElementById("fieldTanggal").value = item.tanggal || getTodayISO();
+      document.getElementById("fieldCatatan").value = item.catatan || "";
+
+      document.getElementById("modalTitle").textContent = "Edit Data Hardware";
+      document.getElementById("modalIcon").textContent = "edit_square";
+      hardwareModal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      hardwareModal.classList.add("hidden");
+    }
+
+    document.getElementById("fabAddHardware").addEventListener("click", openAddModal);
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("btnCancelForm").addEventListener("click", closeModal);
+
+    hardwareModal.addEventListener("click", (e) => {
+      if (e.target === hardwareModal) closeModal();
+    });
+
+    hardwareForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("fieldId").value;
+
+      const payload = {
+        id: id || `hw-${Date.now()}`,
+        nama: document.getElementById("fieldNama").value.trim(),
+        kategori: document.getElementById("fieldKategori").value,
+        kondisi: document.getElementById("fieldKondisi").value,
+        merk: document.getElementById("fieldMerk").value.trim(),
+        sn: document.getElementById("fieldSN").value.trim(),
+        lokasi: document.getElementById("fieldLokasi").value.trim(),
+        pic: document.getElementById("fieldPIC").value.trim(),
+        tanggal: document.getElementById("fieldTanggal").value,
+        catatan: document.getElementById("fieldCatatan").value.trim()
+      };
+
+      if (id) {
+        const index = hardwareData.findIndex((d) => d.id === id);
+        if (index !== -1) {
+          hardwareData[index] = payload;
+          showToast("Perubahan perangkat berhasil disimpan!");
+        }
+      } else {
+        hardwareData.unshift(payload);
+        showToast("Perangkat baru berhasil ditambahkan!");
+      }
+
+      saveDataToStorage();
+      closeModal();
+      renderAll();
+    });
+
+    /**
+     * 13. DIALOG KONFIRMASI KUSTOM (TANPA window.confirm)
+     */
+    const confirmDialog = document.getElementById("confirmDialog");
+
+    function showConfirmDialog({ title, message, icon = "warning", onConfirm }) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmIcon").textContent = icon;
+      pendingConfirmAction = onConfirm;
+      confirmDialog.classList.remove("hidden");
+    }
+
+    function closeConfirmDialog() {
+      confirmDialog.classList.add("hidden");
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirmDialog);
+    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+      if (typeof pendingConfirmAction === "function") {
+        pendingConfirmAction();
+      }
+      closeConfirmDialog();
+    });
+
+    function confirmDeleteHardware(id) {
+      const item = hardwareData.find((d) => d.id === id);
+      if (!item) return;
+
+      showConfirmDialog({
+        title: "Hapus Perangkat?",
+        message: `Data "${item.nama}" (${item.sn}) akan dihapus permanen dari daftar inventaris.`,
+        icon: "delete_forever",
+        onConfirm: () => {
+          hardwareData = hardwareData.filter((d) => d.id !== id);
+          saveDataToStorage();
+          renderAll();
+          showToast("Perangkat telah dihapus.", "info");
+        }
+      });
+    }
+
+    /**
+     * 14. EXPORT CSV, SALIN WHATSAPP, BACKUP/RESTORE JSON & RESET
+     */
+    // Export CSV (Excel Ready dengan BOM UTF-8)
+    document.getElementById("btnExportCSV").addEventListener("click", () => {
+      if (hardwareData.length === 0) {
+        showToast("Tidak ada data untuk diekspor!", "error");
+        return;
+      }
+
+      const headers = [
+        "No",
+        "Nama Perangkat",
+        "Kategori",
+        "Merk & Model",
+        "Serial Number / Asset Tag",
+        "Lokasi / Ruangan",
+        "PIC / Penanggung Jawab",
+        "Kondisi",
+        "Tanggal Pengecekan",
+        "Catatan"
+      ];
+
+      const escapeCSV = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
+
+      const rows = hardwareData.map((item, idx) => [
+        idx + 1,
+        escapeCSV(item.nama),
+        escapeCSV(item.kategori),
+        escapeCSV(item.merk),
+        escapeCSV(item.sn),
+        escapeCSV(item.lokasi),
+        escapeCSV(item.pic),
+        escapeCSV(item.kondisi),
+        escapeCSV(item.tanggal),
+        escapeCSV(item.catatan)
+      ].join(","));
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Rekap_Utility_Hardware_${getTodayISO()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("File CSV berhasil diunduh!");
+    });
+
+    // Salin Ringkasan WhatsApp (Menggunakan textarea + execCommand agar kompatibel di iframe/webview)
+    document.getElementById("btnCopyWA").addEventListener("click", () => {
+      const total = hardwareData.length;
+      const baik = hardwareData.filter((d) => d.kondisi === "Baik").length;
+      const cek = hardwareData.filter((d) => d.kondisi === "Perlu Cek").length;
+      const rusak = hardwareData.filter((d) => d.kondisi === "Rusak").length;
+
+      let teks = `*LAPORAN REKAP UTILITY HARDWARE*\n`;
+      teks += `Tanggal: ${formatTanggalIndo(getTodayISO())}\n`;
+      teks += `--------------------------------\n`;
+      teks += `• Total Perangkat: *${total} Unit*\n`;
+      teks += `• Kondisi Baik: *${baik} Unit*\n`;
+      teks += `• Perlu Maintenance: *${cek} Unit*\n`;
+      teks += `• Rusak / Nonaktif: *${rusak} Unit*\n\n`;
+
+      teks += `*RINCIAN PER KATEGORI:*\n`;
+      KATEGORI_LIST.forEach((kat) => {
+        const jml = hardwareData.filter((d) => d.kategori === kat.nama).length;
+        if (jml > 0) {
+          teks += `- ${kat.nama}: ${jml} unit\n`;
+        }
+      });
+
+      const perhatian = hardwareData.filter((d) => d.kondisi !== "Baik");
+      if (perhatian.length > 0) {
+        teks += `\n*PERLU TINDAK LANJUT:*\n`;
+        perhatian.forEach((item, i) => {
+          teks += `${i + 1}. [${item.kondisi.toUpperCase()}] ${item.nama} (${item.lokasi}) - ${item.catatan || "-"}\n`;
+        });
+      }
+
+      const tempArea = document.createElement("textarea");
+      tempArea.value = teks;
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Ringkasan laporan disalin ke clipboard!");
+      } catch (err) {
+        showToast("Gagal menyalin teks laporan.", "error");
+      }
+      document.body.removeChild(tempArea);
+    });
+
+    // Backup JSON
+    document.getElementById("btnBackupJSON").addEventListener("click", () => {
+      const backupPayload = {
+        app: "Rekap Utility Hardware",
+        exportedAt: new Date().toISOString(),
+        total: hardwareData.length,
+        data: hardwareData
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Backup_Hardware_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File backup JSON berhasil diunduh!");
+    });
+
+    // Restore JSON
+    document.getElementById("inputRestoreJSON").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.data;
+
+          if (!Array.isArray(importedList)) {
+            throw new Error("Format JSON tidak dikenali.");
+          }
+
+          showConfirmDialog({
+            title: "Pulihkan Data Backup?",
+            message: `Ditemukan ${importedList.length} perangkat dalam file backup. Data saat ini akan digantikan.`,
+            icon: "cloud_upload",
+            onConfirm: () => {
+              hardwareData = importedList;
+              saveDataToStorage();
+              renderAll();
+              showToast(`${importedList.length} perangkat berhasil dipulihkan!`);
+            }
+          });
+        } catch (err) {
+          showToast("File JSON tidak valid atau rusak!", "error");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Muat Ulang Data Contoh
+    document.getElementById("btnResetSample").addEventListener("click", () => {
+      showConfirmDialog({
+        title: "Muat Data Contoh?",
+        message: "Data saat ini akan diganti dengan 8 data contoh utility hardware standar.",
+        icon: "restart_alt",
+        onConfirm: () => {
+          hardwareData = [...SAMPLE_DATA];
+          saveDataToStorage();
+          renderAll();
+          showToast("Data contoh berhasil dimuat ulang!");
+        }
+      });
+    });
+
+    // Hapus Semua Data
+    document.getElementById("btnClearAllData").addEventListener("click", () => {
+      showConfirmDialog({
+        title: "Hapus Semua Data?",
+        message: "Seluruh data inventaris akan dikosongkan permanen. Pastikan Anda sudah melakukan backup.",
+        icon: "delete_forever",
+        onConfirm: () => {
+          hardwareData = [];
+          saveDataToStorage();
+          renderAll();
+          showToast("Semua data telah dikosongkan.", "info");
+        }
+      });
+    });
+
+    /**
+     * 15. NOTIFIKASI TOAST / SNACKBAR ANDROID
+     */
+    let toastTimer = null;
+    function showToast(message, type = "success") {
+      const snackbar = document.getElementById("toastSnackbar");
+      const iconEl = document.getElementById("toastIcon");
+      const msgEl = document.getElementById("toastMessage");
+
+      msgEl.textContent = message;
+      if (type === "error") {
+        iconEl.textContent = "error";
+        iconEl.className = "material-symbols-rounded filled text-rose-400 text-[20px]";
+      } else if (type === "info") {
+        iconEl.textContent = "info";
+        iconEl.className = "material-symbols-rounded filled text-amber-400 text-[20px]";
+      } else {
+        iconEl.textContent = "check_circle";
+        iconEl.className = "material-symbols-rounded filled text-teal-400 dark:text-teal-700 text-[20px]";
+      }
+
+      snackbar.classList.remove("opacity-0", "translate-y-3");
+      snackbar.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        snackbar.classList.remove("opacity-100", "translate-y-0");
+        snackbar.classList.add("opacity-0", "translate-y-3");
+      }, 2600);
+    }
+
+    /**
+     * 16. INISIALISASI SAAT HALAMAN DIMUAT
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      loadDataFromStorage();
+      renderAll();
+    });
+
+    /**
+     * 17. REGISTRASI SERVICE WORKER (./sw.js) UNTUK MODE OFFLINE PWA
+     * Hanya dijalankan pada protokol http: atau https: agar aman dari error file://
+     */
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", () => {
+        let newWorkerRef = null;
+        let isRefreshing = false;
+
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (isRefreshing) return;
+          isRefreshing = true;
+          window.location.reload();
+        });
+
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((registration) => {
+            if (registration.waiting) {
+              newWorkerRef = registration.waiting;
+              document.getElementById("swUpdateBanner").classList.remove("hidden");
+            }
+
+            registration.addEventListener("updatefound", () => {
+              const installingWorker = registration.installing;
+              if (!installingWorker) return;
+
+              installingWorker.addEventListener("statechange", () => {
+                if (installingWorker.state === "installed" && navigator.serviceWorker.controller) {
+                  newWorkerRef = installingWorker;
+                  document.getElementById("swUpdateBanner").classList.remove("hidden");
+                }
+              });
+            });
+          })
+          .catch((err) => {
+            console.warn("Registrasi Service Worker dilewati/gagal:", err);
+          });
+
+        const btnReloadSW = document.getElementById("btnReloadSW");
+        if (btnReloadSW) {
+          btnReloadSW.addEventListener("click", () => {
+            if (newWorkerRef) {
+              newWorkerRef.postMessage({ type: "SKIP_WAITING" });
+            } else {
+              window.location.reload();
+            }
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
