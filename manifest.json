@@ -3,7 +3,7 @@
   "name": "Rekap Utility Hardware",
   "short_name": "Rekap HW",
   "description": "Aplikasi rekap utility hardware, inventaris perangkat, status maintenance, dan laporan cepat.",
-  "start_url": "./rekap-hardware.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
