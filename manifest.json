@@ -29,16 +29,16 @@
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [
+  "Screenshots": [
     {
-      "src": "./screenshots/mobile-dashboard.png",
+      "src": "./Screenshots/mobile-dashboard.png",
       "sizes": "540x960",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Dashboard & Inventaris Hardware Mobile"
     },
     {
-      "src": "./screenshots/desktop-overview.png",
+      "src": "./Screenshots/desktop-overview.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
