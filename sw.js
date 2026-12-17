@@ -1,66 +1,60 @@
-const CACHE_NAME = "rekap-hw-v2";
-const ASSETS_TO_CACHE = [
-  "./",
-  "./rekap-hardware.html",
-  "./manifest.json",
-  "./icons/icon-192x192.png",
-  "./icons/icon-512x512.png",
-  "./screenshots/mobile-dashboard.png",
-  "./screenshots/desktop-overview.png"
+const CACHE_NAME = 'rekap-utility-v1';
+// Sesuaikan daftar file di bawah ini dengan nama file yang ada di repositori Anda
+const urlsToCache = [
+  './',
+  './index.html',
+  './manifest.json'
+  // Jika Anda punya file CSS/JS terpisah, tambahkan di sini, contoh:
+  // './style.css',
+  // './script.js'
 ];
 
-self.addEventListener("install", (event) => {
+// Event Install: Menyimpan file ke dalam cache
+self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
-      .then(() => self.skipWaiting())
+      .then(cache => {
+        console.log('Cache berhasil dibuka');
+        return cache.addAll(urlsToCache);
+      })
   );
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
+// Event Activate: Membersihkan cache lama jika ada pembaruan
+self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then((cacheNames) =>
-      Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      )
-    ).then(() => self.clients.claim())
+    caches.keys().then(cacheNames => {
+      return Promise.all(
+        cacheNames.map(cacheName => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
   );
+  self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
+// Event Fetch: Mengambil data dari jaringan terlebih dahulu, jika offline baru dari cache (Network First)
+// Strategi ini cocok untuk aplikasi rekap/utility agar data selalu terbaru
+self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      return fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          if (request.mode === "navigate") {
-            return caches.match("./rekap-hardware.html");
-          }
-          return new Response("Offline", {
-            status: 503,
-            statusText: "Service Unavailable"
+    fetch(event.request)
+      .then(response => {
+        // Jika berhasil mengambil dari internet, simpan salinannya ke cache
+        if (response && response.status === 200 && response.type === 'basic') {
+          const responseToCache = response.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, responseToCache);
           });
-        });
-    })
+        }
+        return response;
+      })
+      .catch(() => {
+        // Jika offline / gagal konek internet, gunakan file dari cache
+        return caches.match(event.request);
+      })
   );
 });
